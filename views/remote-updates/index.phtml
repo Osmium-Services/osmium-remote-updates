@@ -1,0 +1,48 @@
+<?php
+
+$isActive = $admin['isActive'];
+$action = \htmlspecialchars($adminUrl('remote-updates/'));
+$token = \htmlspecialchars((string) ($template['formToken'] ?? ''));
+?>
+<div class="py-3 mb-4">
+    <h4 class="mb-0"><i class="bx bx-cloud-download me-2"></i>Remote Updates</h4>
+</div>
+
+<?php if ($admin['message']) : ?>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <?= \htmlspecialchars($admin['message']) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif ?>
+
+<?php if ($admin['error']) : ?>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <?= \htmlspecialchars($admin['error']) ?>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+<?php endif ?>
+
+<div class="row justify-content-center">
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-body">
+                <p class="mb-2"><span class="badge <?= $isActive ? 'bg-label-success' : 'bg-label-secondary' ?>"><?= $isActive ? 'Active' : 'Inactive' ?></span></p>
+                <p class="mb-3">
+                    <?php if (!$isActive) : ?>
+                        Services can only be updated here in the admin.
+                    <?php elseif (!$admin['writesEnabled']) : ?>
+                        Active, but MCP changes are switched off for this site, so nothing can be updated remotely yet.
+                    <?php else : ?>
+                        An app you approved with permission to make changes can update installed services.
+                    <?php endif ?>
+                </p>
+                <form method="POST" action="<?= $action ?>">
+                    <input type="hidden" name="token" value="<?= $token ?>">
+                    <input type="hidden" name="intent" value="<?= $isActive ? 'deactivate' : 'activate' ?>">
+                    <button type="submit" class="btn <?= $isActive ? 'btn-outline-secondary' : 'btn-primary' ?> w-100"><?= $isActive ? 'Deactivate' : 'Activate' ?></button>
+                </form>
+                <div class="form-text mt-3">Updating runs new code and database changes. Switching MCP changes on also allows every other change tool this site offers.</div>
+            </div>
+        </div>
+    </div>
+</div>
