@@ -17,9 +17,11 @@ It is refused unless all of these hold:
 - The app was approved by the site admin (`site.adminEmail`), as the Store is.
 - The service is installed from the Store, the version is newer, and it is the release the Store lists.
 - The release needs no service the site lacks (core would install it).
-- It is not this service, and no other remote update is running. The admin Store does not take this lock.
+- No other remote update is running. The admin Store does not take this lock.
 
 A failed update restores the previous files. A partly applied migration is not undone.
+
+It can update itself. The running request keeps its old code in memory, and core puts the old files back if the new release fails.
 
 Switching MCP changes on also exposes every other write tool the site offers.
 

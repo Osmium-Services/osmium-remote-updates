@@ -94,13 +94,28 @@ class RemoteUpdatesTest extends TestCase
         $this->assertSame(['1.0.0', '1.1.0'], [$out['from'], $out['to']]);
     }
 
+    public function test_it_can_update_itself(): void
+    {
+        $installed = ['service_id' => 'osmium-remote-updates', 'name' => 'Osmium Remote Updates', 'version' => '0.1.2'] + self::INSTALLED;
+        $release = ['serviceId' => 'osmium-remote-updates', 'version' => '0.1.3', 'tag' => 'v0.1.3', 'repo' => 'Osmium-Services/osmium-remote-updates'] + self::RELEASE;
+        $manifest = $this->createStub(ServiceManifest::class);
+        $manifest->method('version')->willReturn('0.1.3');
+        $installer = $this->createMock(ServiceInstaller::class);
+        $installer->expects($this->once())->method('updateFromGithub')
+            ->with('osmium-remote-updates', 'v0.1.3', 'abc123', 'Osmium-Services/osmium-remote-updates')->willReturn($manifest);
+        $changelog = $this->createMock(Changelog::class);
+
+        $out = RemoteUpdatesMcp::apply(['service' => 'osmium-remote-updates', 'version' => '0.1.3'], $this->services($installed), $this->registry([$release]), $installer, $changelog);
+
+        $this->assertSame('0.1.3', $out['to']);
+    }
+
     public static function refusals(): array
     {
         $asked = ['service' => 'osmium-shop', 'version' => '1.1.0'];
 
         return [
             'no version' => [['service' => 'osmium-shop'], self::INSTALLED, [self::RELEASE], 'Give both'],
-            'itself' => [['service' => 'osmium-remote-updates', 'version' => '9.0.0'], self::INSTALLED, [], 'cannot update itself'],
             'not installed' => [$asked, null, [self::RELEASE], 'not installed'],
             'local copy' => [$asked, ['github_repo' => null] + self::INSTALLED, [self::RELEASE], 'not installed from the Store'],
             'not newer' => [['service' => 'osmium-shop', 'version' => '1.0.0'], self::INSTALLED, [self::RELEASE], "isn't newer"],

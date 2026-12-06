@@ -17,7 +17,7 @@ use Osmium\Modules\Admin\Models\User;
 /**
  * The write tool for the /mcp endpoint, offered through core's `mcp.tools` hook: update one installed service to
  * the release the Store lists. It does what the admin Store's Update button does, with the same limit to the site
- * admin. It never installs or removes a service, and never updates itself.
+ * admin. It never installs or removes a service. It may update itself: the running request keeps the old code in memory, and core's updater puts the old files back if the new release fails.
  */
 class RemoteUpdatesMcp
 {
@@ -35,7 +35,7 @@ class RemoteUpdatesMcp
         return [
             [
                 'name' => 'service_update',
-                'description' => 'Update one installed service to the release the Osmium Store lists, as the Store\'s Update button does: new files, new settings files if any, and database migrations. Give the service id and the exact version expected (see services_status). Refused unless Remote Updates is active and the app was approved by the site admin. It cannot install or remove a service or update itself. Check with the user before every call.',
+                'description' => 'Update one installed service to the release the Osmium Store lists, as the Store\'s Update button does: new files, new settings files if any, and database migrations. Give the service id and the exact version expected (see services_status). Refused unless Remote Updates is active and the app was approved by the site admin. It cannot install or remove a service. Check with the user before every call.',
                 'inputSchema' => [
                     'type' => 'object',
                     'properties' => [
@@ -138,9 +138,6 @@ class RemoteUpdatesMcp
         $serviceId = \is_string($arguments['service'] ?? null) ? \trim($arguments['service']) : '';
         $version = \is_string($arguments['version'] ?? null) ? \ltrim(\trim($arguments['version']), 'v') : '';
         if ($serviceId === '' || $version === '') throw new McpToolException('Give both service and version.');
-        if ($serviceId === self::SERVICE_ID) {
-            throw new McpToolException('Remote Updates cannot update itself. Use the admin Store.');
-        }
 
         $installed = $services->findByServiceId($serviceId);
         if ($installed === null) throw new McpToolException('That service is not installed.');

@@ -1,7 +1,7 @@
 {
     "id": "osmium-remote-updates",
     "name": "Osmium Remote Updates",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "Lets an AI assistant connected over MCP update this site's installed services to their latest Store release, once the site admin activates it",
     "category": "developer",
     "author": {
