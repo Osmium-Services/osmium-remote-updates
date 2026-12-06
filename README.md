@@ -4,6 +4,8 @@ Lets an AI assistant connected over MCP update this site's installed services to
 
 Admin: Services > Remote Updates (site admin only). A status and one Activate / Deactivate button. Inactive after install.
 
+While active, a radio-waves icon shows in the admin navbar (`admin.status_icons`): green when MCP changes are on, amber and crossed through when they are off, so nothing can update. It links to this page.
+
 ## The `service_update` tool
 
 Arguments: `service` (id) and `version` (exact). It calls core's `ServiceInstaller::updateFromGithub`, as the Store's Update button does, and writes the same changelog entry under the app's name.
