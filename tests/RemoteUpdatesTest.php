@@ -110,6 +110,7 @@ class RemoteUpdatesTest extends TestCase
         $this->assertSame('0.1.3', $out['to']);
     }
 
+    /** @return array<string, array<int, mixed>> */
     public static function refusals(): array
     {
         $asked = ['service' => 'osmium-shop', 'version' => '1.1.0'];
@@ -125,6 +126,11 @@ class RemoteUpdatesTest extends TestCase
         ];
     }
 
+    /**
+     * @param array<string, mixed> $arguments
+     * @param array<string, mixed>|null $installed
+     * @param list<array<string, mixed>> $listing
+     */
     #[\PHPUnit\Framework\Attributes\DataProvider('refusals')]
     public function test_refusals_never_reach_the_installer(array $arguments, ?array $installed, array $listing, string $message): void
     {
@@ -149,6 +155,7 @@ class RemoteUpdatesTest extends TestCase
         RemoteUpdatesMcp::apply(['service' => 'osmium-shop', 'version' => '1.1.0'], $this->services(self::INSTALLED), $this->registry([self::RELEASE]), $installer, $changelog);
     }
 
+    /** @param array<string, mixed>|null $installed */
     private function services(?array $installed): ServiceModel
     {
         $services = $this->createStub(ServiceModel::class);
@@ -158,6 +165,7 @@ class RemoteUpdatesTest extends TestCase
         return $services;
     }
 
+    /** @param list<array<string, mixed>> $listing */
     private function registry(array $listing): ServiceRegistry
     {
         $registry = $this->createStub(ServiceRegistry::class);

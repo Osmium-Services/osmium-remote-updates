@@ -79,7 +79,10 @@ class RemoteUpdatesMcp
         ));
     }
 
-    /** The email of the admin who approved the app making this call, or '' when it can't be told. */
+    /**
+     * The email of the admin who approved the app making this call, or '' when it can't be told.
+     * @param array<string, mixed> $call
+     */
     private static function approverEmail(array $call): string
     {
         $authorization = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
