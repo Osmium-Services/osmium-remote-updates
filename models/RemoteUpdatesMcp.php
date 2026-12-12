@@ -171,6 +171,9 @@ class RemoteUpdatesMcp
         }
 
         $updated = $services->findByServiceId($serviceId);
+        $updatedMissing = $updated === null;
+        if ($updatedMissing) throw new McpToolException("Updated {$serviceId}, but its record could not be read back.");
+
         $changelog->log(
             description: "Updated to v{$manifest->version()}: {$updated['name']}",
             recordType: 'service',
